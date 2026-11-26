@@ -292,3 +292,34 @@ input[type="number"] {
 .btn-excluir:hover {
     background-color: #555955;
 }
+.btn-editar,
+.btn-excluir {
+    padding: 12px 22px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    height: 48px;
+    width: auto;
+    margin-top: 15px;
+}
+
+.btn-editar {
+    background-color: #b6ff00;
+    color: #000;
+    border: none;
+}
+
+.btn-excluir {
+    background-color: #343a36;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+.btn-editar:hover {
+    background-color: #a3e600;
+}
+
+.btn-excluir:hover {
+    background-color: #4a504b;
+}

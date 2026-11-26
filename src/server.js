@@ -156,7 +156,80 @@ app.post('/api/treinos', async (req, res) => {
 
     res.status(201).json(novoTreino);
   } catch (erro) {
-    res.status(500).json({ erro: 'Erro ao guardar o treino na base de dados.' });
+  console.error('ERRO AO CADASTRAR TREINO:', erro);
+
+  res.status(500).json({
+    erro: 'Erro ao guardar o treino na base de dados.'
+  });
+}
+});
+
+// Rota PUT: Editar treino
+app.put('/api/treinos/:id', async (req, res) => {
+  const transacao = await sequelize.transaction();
+
+  try {
+    const id = req.params.id;
+    const { nome, tipo, duracao, distancia, series, usuarioId } = req.body;
+
+    if (!nome || !tipo || !usuarioId) {
+      await transacao.rollback();
+      return res.status(400).json({
+        erro: 'Dados incompletos para atualizar o treino.'
+      });
+    }
+
+    const treino = await Treino.findOne({
+      where: { id, UsuarioId: usuarioId },
+      transaction: transacao
+    });
+
+    if (!treino) {
+      await transacao.rollback();
+      return res.status(404).json({
+        erro: 'Treino não encontrado.'
+      });
+    }
+
+    await treino.update({
+      nome,
+      tipo,
+      duracao: duracao ? Number(duracao) : null,
+      distancia: distancia ? Number(distancia) : null
+    }, { transaction: transacao });
+
+    // Remove as séries antigas
+    await Serie.destroy({
+      where: { TreinoId: treino.id },
+      transaction: transacao
+    });
+
+    // Registra as novas séries
+    if (tipo === 'musculacao' || tipo === 'alongamento') {
+      if (Array.isArray(series) && series.length > 0) {
+        await Serie.bulkCreate(
+          series.map(serie => ({
+            repeticoes: serie.repeticoes,
+            carga: serie.carga,
+            TreinoId: treino.id
+          })),
+          { transaction: transacao }
+        );
+      }
+    }
+
+    await transacao.commit();
+
+    res.json({ mensagem: 'Treino atualizado com sucesso!' });
+
+  } catch (erro) {
+    await transacao.rollback();
+
+    console.error('ERRO AO EDITAR TREINO:', erro);
+
+    res.status(500).json({
+      erro: 'Erro ao atualizar o treino.'
+    });
   }
 });
 
