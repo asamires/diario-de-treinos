@@ -55,7 +55,6 @@ const Serie = sequelize.define('Serie', {
   carga: { type: DataTypes.FLOAT, allowNull: false }
 });
 
-// Relacionamentos
 Usuario.hasMany(Treino, { as: 'treinos', onDelete: 'CASCADE' });
 Treino.belongsTo(Usuario);
 

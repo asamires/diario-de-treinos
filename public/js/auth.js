@@ -1,7 +1,6 @@
 const formLogin = document.getElementById("formLogin");
 const formCadastro = document.getElementById("formCadastro");
 
-// 1. Fluxo de Login
 if (formLogin) {
   formLogin.addEventListener("submit", async (evento) => {
     evento.preventDefault();
@@ -27,7 +26,6 @@ if (formLogin) {
   });
 }
 
-// 2. Fluxo de Cadastro
 if (formCadastro) {
   formCadastro.addEventListener("submit", async (evento) => {
     evento.preventDefault();
