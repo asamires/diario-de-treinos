@@ -1,7 +1,6 @@
 
 const usuarioLogado = JSON.parse(sessionStorage.getItem("usuarioLogado"));
 
-// Se não houver usuário na sessão, redireciona para o login
 if (!usuarioLogado || !usuarioLogado.id) {
   window.location.href = "login.html";
 }
@@ -21,7 +20,6 @@ const listaTreinos = document.getElementById("listaTreinos");
 
 const botaoSubmit = formTreino.querySelector('button[type="submit"]');
 
-// Mostra os campos conforme o tipo de exercício selecionado
 tipo.addEventListener("change", () => {
   camposSeries.style.display = "none";
   camposCardio.style.display = "none";
@@ -35,7 +33,6 @@ tipo.addEventListener("change", () => {
   }
 });
 
-// Cria os campos de séries
 quantidadeSeries.addEventListener("input", () => {
   const qtd = Number(quantidadeSeries.value);
   listaSeries.innerHTML = "";
@@ -62,7 +59,6 @@ quantidadeSeries.addEventListener("input", () => {
   }
 });
 
-// Busca apenas os treinos do usuário logado
 async function carregarTreinos() {
   try {
    const resposta = await fetch(
@@ -85,7 +81,6 @@ async function carregarTreinos() {
   }
 }
 
-// Mostra os exercícios na tela
 function mostrarTreinos(treinos) {
   listaTreinos.innerHTML = "";
 
@@ -130,21 +125,18 @@ function mostrarTreinos(treinos) {
       });
     }
 
-    // Botão Excluir
     const btnExcluir = document.createElement("button");
     btnExcluir.type = "button";
     btnExcluir.textContent = "Excluir";
     btnExcluir.classList.add("btn-excluir");
     btnExcluir.className = 'btn-excluir';
 
-    // Botão Editar
     const btnEditar = document.createElement("button");
     btnEditar.type = "button";
     btnEditar.textContent = "Editar";
     btnEditar.classList.add("btn-editar");
     btnEditar.className = 'btn-editar';
 
-    // Confirmação antes de excluir
     btnExcluir.addEventListener("click", async () => {
       const confirmarExclusao = confirm(
         `Deseja realmente excluir o exercício "${treino.nome}"?`
@@ -169,7 +161,6 @@ function mostrarTreinos(treinos) {
       }
     });
 
-    // Preenche o formulário para editar
     btnEditar.addEventListener("click", () => {
       treinoEditando = treino.id;
 
@@ -206,7 +197,6 @@ function mostrarTreinos(treinos) {
       formTreino.scrollIntoView({ behavior: "smooth" });
     });
 
-    // Organiza os botões
     const grupoBotoes = document.createElement("div");
     grupoBotoes.classList.add("grupo-botoes");
 
@@ -217,7 +207,6 @@ function mostrarTreinos(treinos) {
   });
 }
 
-// Cadastra ou atualiza um exercício
 formTreino.addEventListener("submit", async (evento) => {
   evento.preventDefault();
 
@@ -230,7 +219,6 @@ formTreino.addEventListener("submit", async (evento) => {
     usuarioId: usuarioLogado.id
   };
 
-  // Validação e coleta das séries
   if (tipo.value === "musculacao" || tipo.value === "alongamento") {
     const qtd = Number(quantidadeSeries.value);
 
@@ -255,7 +243,6 @@ formTreino.addEventListener("submit", async (evento) => {
     }
   }
 
-  // Validação e coleta dos dados de cardio
   if (tipo.value === "cardio") {
     const duracao = document.getElementById("duracaoCardio").value;
     const distancia = document.getElementById("distanciaCardio").value;
@@ -269,7 +256,6 @@ formTreino.addEventListener("submit", async (evento) => {
     dadosTreino.distancia = distancia ? Number(distancia) : null;
   }
 
-  // Escolhe entre POST (cadastro) e PUT (edição)
   const editando = treinoEditando !== null;
 
   const url = editando
@@ -298,7 +284,6 @@ formTreino.addEventListener("submit", async (evento) => {
         : "Exercício cadastrado com sucesso!"
     );
 
-    // Limpa o formulário
     formTreino.reset();
 
     treinoEditando = null;
@@ -317,5 +302,4 @@ formTreino.addEventListener("submit", async (evento) => {
   }
 });
 
-// Carrega os exercícios ao abrir a página
 carregarTreinos();

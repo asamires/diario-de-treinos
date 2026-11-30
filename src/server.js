@@ -17,7 +17,6 @@ function gerarHashSenha(senha) {
   return crypto.createHash('sha256').update(senha).digest('hex');
 }
 
-// Rota de Cadastro
 app.post('/api/cadastro', async (req, res) => {
   try {
     const { nome, dataNascimento, user, email, senha, confirmarSenha } = req.body;
@@ -81,7 +80,6 @@ app.post('/api/cadastro', async (req, res) => {
   }
 });
 
-// Rota de Login
 app.post('/api/login', async (req, res) => {
   try {
     const { login, senha } = req.body;
@@ -112,7 +110,6 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// Rota GET: Buscar treinos do usuário logado (passado via Query Param)
 app.get('/api/treinos', async (req, res) => {
   try {
     const { usuarioId } = req.query;
@@ -131,7 +128,6 @@ app.get('/api/treinos', async (req, res) => {
   }
 });
 
-// Rota POST: Criar treino amarrado ao usuário
 app.post('/api/treinos', async (req, res) => {
   try {
     const { nome, tipo, duracao, distancia, series, usuarioId } = req.body;
@@ -164,7 +160,6 @@ app.post('/api/treinos', async (req, res) => {
 }
 });
 
-// Rota PUT: Editar treino
 app.put('/api/treinos/:id', async (req, res) => {
   const transacao = await sequelize.transaction();
 
@@ -198,13 +193,11 @@ app.put('/api/treinos/:id', async (req, res) => {
       distancia: distancia ? Number(distancia) : null
     }, { transaction: transacao });
 
-    // Remove as séries antigas
     await Serie.destroy({
       where: { TreinoId: treino.id },
       transaction: transacao
     });
 
-    // Registra as novas séries
     if (tipo === 'musculacao' || tipo === 'alongamento') {
       if (Array.isArray(series) && series.length > 0) {
         await Serie.bulkCreate(
@@ -233,7 +226,6 @@ app.put('/api/treinos/:id', async (req, res) => {
   }
 });
 
-// Rota DELETE: Excluir treino
 app.delete('/api/treinos/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
